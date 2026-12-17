@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info:
+  title: Task Manager API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200": {description: OK}
+  /api/tasks:
+    get:
+      summary: List tasks
+      responses:
+        "200":
+          description: All tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Task"}
+    post:
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/TaskInput"}
+      responses:
+        "201": {description: Created}
+        "400": {description: Title is required}
+  /api/tasks/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      summary: Get a task
+      responses:
+        "200": {description: The task}
+        "404": {description: Not found}
+    put:
+      summary: Update a task
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/TaskInput"}
+      responses:
+        "200": {description: Updated}
+        "404": {description: Not found}
+    delete:
+      summary: Delete a task
+      responses:
+        "200": {description: Deleted}
+        "404": {description: Not found}
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        completed: {type: boolean}
+    TaskInput:
+      type: object
+      properties:
+        title: {type: string, maxLength: 100}
+        completed: {type: boolean}

@@ -40,11 +40,9 @@ jobs:
       - name: Build image
         run: docker build -t task-manager:ci .
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: task-manager:ci
-          severity: CRITICAL
-          exit-code: "0"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --severity CRITICAL --exit-code 0 task-manager:ci
       - uses: helm/kind-action@v1
       - name: Deploy to kind
         run: |
